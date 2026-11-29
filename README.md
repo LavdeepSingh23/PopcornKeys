@@ -1,123 +1,143 @@
 <div align="center">
 
 ```text
-               (  )   (   )  )
-                ) (   )  (  (
-                ( )  (    ) )
-             ___________________
-            /  o  O   o   O  o  \
-           |  O  POPCORN  o   O  |      ____                                    _  __
-           |   \  \  |  /  /     |     |  _ \ ___  _ __   ___ ___  _ __ _ __   | |/ /___ _   _ ___
-           |    |  | | |  |      |     | |_) / _ \| '_ \ / __/ _ \| '__| '_ \  | ' // _ \ | | / __|
-           |    |  | | |  |      |     |  __/ (_) | |_) | (_| (_) | |  | | | | | . \  __/ |_| \__ \
-            \___|__|_|_|__|_____/      |_|   \___/| .__/ \___\___/|_|  |_| |_| |_|\_\___|\__, |___/
-                                                  |_|                                    |___/
-       .-------------------------------------------------------------------.
-       |  [Esc] [1][2][3][4][5][6][7][8][9][0][-][=][Bs]   * pop! *        |
-       |  [Tab]  [Q][W][E][R][T][Y][U][I][O][P][[][][Enter]   (o) (O)      |
-       |  [Caps]  [A][S][D][F][G][H][J][K][L][;][']            \ | /       |
-       |  [Shift]  [Z][X][C][V][B][N][M][,][.][/][Shift]     [KeyCap]      |
-       |  [Ctrl][Win][Alt][       SPACE       ][Alt][Ctrl]                 |
-       '-------------------------------------------------------------------'
+                      (  )   (   )   (  )
+                       ) (    ) (     ) (
+                     .-------------------.
+                    /  o   O   o   O   o  \
+                   |  O   P O P C O R N   O |
+                   |   \   \   |   /   /    |
+                   |    |   |  |  |   |     |
+                   |    |   |  |  |   |     |
+                    \___|___|__|__|___|____/
+
+      ____                                    _  __
+     |  _ \ ___  _ __   ___ ___  _ __ _ __   | |/ /___ _   _ ___
+     | |_) / _ \| '_ \ / __/ _ \| '__| '_ \  | ' // _ \ | | / __|
+     |  __/ (_) | |_) | (_| (_) | |  | | | | | . \  __/ |_| \__ \
+     |_|   \___/| .__/ \___\___/|_|  |_| |_| |_|\_\___|\__, |___/
+                |_|                                    |___/
+
+    .-------------------------------------------------------------.
+    | [Esc][1][2][3][4][5][6][7][8][9][0][-][=][  Back  ]   *pop!*|
+    | [Tab] [Q][W][E][R][T][Y][U][I][O][P][[][][ Enter  ]   (o)(O)|
+    | [Caps] [A][S][D][F][G][H][J][K][L][;][']               \|/ |
+    | [Shift] [Z][X][C][V][B][N][M][,][.][/][   Shift   ]   [Key] |
+    | [Ctrl][Win][Alt][      SPACE       ][Alt][Fn][Ctrl]         |
+    '-------------------------------------------------------------'
 ```
 
-### Freshly popped mechanical keyboard & mouse acoustics for Windows.
+<p>
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-000000?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/App_Size-108_KB-000000?style=for-the-badge" alt="108 KB App" />
+  <img src="https://img.shields.io/badge/Audio-WASAPI-000000?style=for-the-badge" alt="WASAPI Audio" />
+  <img src="https://img.shields.io/badge/Extra_Downloads-None-000000?style=for-the-badge" alt="No Extra Downloads" />
+  <a href="https://github.com/LavdeepSingh23/PopcornKeys"><img src="https://img.shields.io/github/repo-size/LavdeepSingh23/PopcornKeys?style=for-the-badge&color=000000&labelColor=18181B" alt="Repo Size" /></a>
+  <a href="https://github.com/LavdeepSingh23/PopcornKeys/stargazers"><img src="https://img.shields.io/github/stars/LavdeepSingh23/PopcornKeys?style=for-the-badge&color=000000&labelColor=18181B" alt="GitHub Stars" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Non--Rebrand_Source--Available-000000?style=for-the-badge" alt="License" /></a>
+</p>
 
-**Zero audio files** · **100% live-popped DSP** · **WASAPI ultra-low latency** · **Pure `#000000` OLED Studio UI**
+<a href="https://github.com/LavdeepSingh23/PopcornKeys">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=17&duration=3200&pause=1400&color=F5F5F7&center=true&vCenter=true&width=720&lines=Live-synthesized+switches+%C2%B7+Zero+audio+files+%C2%B7+Pure+%23000000+OLED+UI" alt="Live-synthesized switches · Zero audio files · Pure #000000 OLED UI" />
+</a>
+
+### Make your laptop keyboard sound like a real mechanical keyboard.
 
 </div>
 
 ---
 
-## Why PopcornKeys?
+## What Is PopcornKeys?
 
-Most keyboard sound apps drag along heavy browser runtimes and gigabytes of static `.wav` recordings. **PopcornKeys** pops every resonance, transient, click-bar snap, stabilizer wire rattle, and mouse microswitch **freshly in memory** using live procedural DSP and a 24-voice Windows WASAPI stereo mixer — all inside a single ~110 KB `.exe`.
+**PopcornKeys** is a tiny Windows tray app that plays crisp mechanical keyboard and mouse sounds as you type and click.
+
+Instead of using recorded audio clips, it **creates every sound live** in memory. That keeps the whole app at just **108 KB**, with zero lag and almost zero memory use.
 
 ```text
-      Kernel Heat              Popcorn Physics                24-Voice Stereo Pan             Your Ears
-   .---------------.        .--------------------.         .-----------------------.         .---------.
-   | Key / Mouse   |───────►| Cadence + Dwell +  |────────►| 48 kHz Float Mixer    |────────►|  (L)    |
-   | Low-Level Hook|        | Deck Flex Shaping  |         | + 1-Pole Tone Filter  |         |  (R)    |
-   '---------------'        '--------------------'         '-----------------------'         '---------'
-                                                                       ▲
-                                                                       │
-                                                       Auto-Ducking (Mic / Media / Fullscreen)
+  You press a key ──► PopcornKeys checks typing speed ──► Builds the sound live ──► Plays in left/right ear
+                                                                  ▲
+                                                                  │
+                                           Auto-quiets during calls, music, or fullscreen apps
 ```
 
 ---
 
-## Studio Preview (`#000000` OLED UI)
+## What It Looks Like
+
+Pick a sound style (**Linear**, **Tactile**, **Clicky**, **Quiet**, or **Playful**), choose a switch, and click **`← Back`** anytime.
 
 ```text
-+-----------------------------------------------------------------------+
-|  [Pop] PopcornKeys   ( Scissor · Quiet )  ..|||..   [Hear] [Pin] [ON] |
-+----------------------------------+------------------------------------+
-|  [All] Lin  Tac  Clk  Qui  Play  |  +------------------------------+  |
-|                                  |  | [][][][][][][][][][][][][  ] |  |
-|  LINEAR                          |  | [ ][][][][#][][][][][][][  ] |  |
-|  [| Deep Lubed  ] [  Silk      ] |  | [  ][][][][][][][][][][][  ] |  |
-|  [  Marble      ]                |  | [   ][][][][][][][][][][   ] |  |
-|                                  |  | [ ][ ][ ][       ][ ][ ][][] |  |
-|  TACTILE                         |  | [ 48 wpm ]  1,240 keys today |  |
-|  [  Pebble      ] [  Cocoa     ] |  +------------------------------+  |
-|                                  |  +------------------------------+  |
-|  CLICKY                          |  | ())) ========o-------   68%  |  |
-|  [  Bluebird    ] [  Spring    ] |  | Tone                 Neutral |  |
-|  [  Typewriter  ]                |  | Warm --------o------- Bright |  |
-|                                  |  +------------------------------+  |
-|  QUIET                           |  +------------------------------+  |
-|  [| Scissor     ] [  Felt      ] |  | Spatial audio           [ON] |  |
-|                                  |  | Key release sound       [ON] |  |
-|  PLAYFUL                         |  | Mouse clicks            [ON] |  |
-|  [  Bubble      ] [  Marimba   ] |  | Softer for media/full   [ON] |  |
-|  [  Retro       ]                |  | Launch at login        [OFF] |  |
-|                                  |  | Mic in use  [Keep|Softer|Mt] |  |
-+----------------------------------+--+------------------------------+--+
-|  [Ctrl] [Alt] [Shift] [K] to toggle sound                     [Quit]  |
-+-----------------------------------------------------------------------+
+╭─────────────────────────────────────────────────────────────────────────╮
+│  [Pop] PopcornKeys   ( Scissor · Quiet )  ..|||..   (Hear) (Pin)  (● )  │
+├──────────────────────────────────┬──────────────────────────────────────┤
+│  ╭────────────────────────────╮  │  ╭────────────────────────────────╮  │
+│  │ SWITCH STYLES              │  │  │ [][][][][][][][][][][][][    ] │  │
+│  │                            │  │  │ [ ][][][][#][][][][][][][    ] │  │
+│  │ ╭────────────────────────╮ │  │  │ [  ][][][][][][][][][][][    ] │  │
+│  │ │ Linear               › │ │  │  │ [   ][][][][][][][][][][     ] │  │
+│  │ │ 3 switches · smooth    │ │  │  │ [ ][ ][ ][         ][ ][][][]  │  │
+│  │ ╰────────────────────────╯ │  │  │ ( 48 wpm )   1,240 keys today  │  │
+│  │ ╭────────────────────────╮ │  │  ╰────────────────────────────────╯  │
+│  │ │ Tactile              › │ │  │  ╭────────────────────────────────╮  │
+│  │ │ 2 switches · bump      │ │  │  │ ())) ═════════●────────   68%  │  │
+│  │ ╰────────────────────────╯ │  │  │ Tone                   Neutral │  │
+│  │ ╭────────────────────────╮ │  │  │ Warm ─────────●──────── Bright │  │
+│  │ │ Clicky               › │ │  │  ╰────────────────────────────────╯  │
+│  │ │ 3 switches · snappy    │ │  │  ╭────────────────────────────────╮  │
+│  │ ╰────────────────────────╯ │  │  │ Spatial audio             ( ●) │  │
+│  │ ╭────────────────────────╮ │  │  │ Key release sound         ( ●) │  │
+│  │ │ Quiet      (Scissor) › │ │  │  │ Mouse clicks              ( ●) │  │
+│  │ │ 2 switches · muted     │ │  │  │ Softer for media & full   ( ●) │  │
+│  │ ╰────────────────────────╯ │  │  │ Launch at login           (● ) │  │
+│  │ ╭────────────────────────╮ │  │  │ Mic in use  (Keep|Softer|Mute) │  │
+│  │ │ Playful              › │ │  │  ╰────────────────────────────────╯  │
+│  │ │ 3 switches · pops      │ │  │                                      │
+│  │ ╰────────────────────────╯ │  │                                      │
+│  ╰────────────────────────────╯  │                                      │
+├──────────────────────────────────┴──────────────────────────────────────┤
+│  [Ctrl] [Alt] [Shift] [K] to toggle sound                       (Quit)  │
+╰─────────────────────────────────────────────────────────────────────────╯
 ```
 
 ---
 
-## What's Poppin' Inside
+## Main Features
 
-| Feature | How It Works |
-| :--- | :--- |
-| **13 Freshly Popped Switches** | Synthesized live across 5 switch families with distinct bottom-out, top-out, and stabilizer wire physics |
-| **Cadence & Dwell Physics** | Fast typing bursts pop brighter and punchier; quick taps snap back crisply while long holds release soft |
-| **Per-Key Deck Resonance** | Every key has subtle deterministic pitch identity plus center-deck flex vs. rigid outer-bezel tightness |
-| **Stereo Pop Panning** | Keys on the left pan left, keys on the right pan right, and mouse clicks pan across your active monitor |
-| **4-Button Mouse Microswitches** | Distinct leaf-spring contact pings and shell cavity acoustics for Left, Right, Middle, and Side buttons |
-| **OLED `#000000` Sound Studio** | Live mini-keyboard heatmap, 5-bar equalizer pulse, `Pin` floating mode, draggable header, and magnetic Tone reset |
-| **Smart Context Ducking** | Auto-softens or mutes when another app uses your mic (`Keep` / `Softer` / `Mute`) or during media & fullscreen |
-| **Instant Hotkey** | Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> (or <kbd>Win</kbd>) anywhere to toggle sound |
-| **Live WPM & Key Counter** | Real-time WPM pill and daily key counter — reads physical key codes only, never typed text |
+- **13 Built-In Switch Sounds:** Pick from 5 clean categories (`Linear`, `Tactile`, `Clicky`, `Quiet`, `Playful`).
+- **Press & Release Sounds:** You hear a sound when pressing a key down and a lighter sound when letting go. Big keys like Space, Enter, and Shift sound heavier.
+- **Reacts to Your Typing Speed:** Typing fast sounds punchier and brighter; slow taps sound softer.
+- **Left & Right Stereo Sound:** Keys on the left side of your keyboard play more in your left speaker/earbud, and keys on the right play more in your right.
+- **Mouse Click Sounds (Optional):** Different click sounds for left, right, middle, and side mouse buttons.
+- **Live Mini Keyboard:** Watch keys light up on the mini keyboard as you type, alongside your live **WPM** and **keys today** count.
+- **Pin on Top:** Click **Pin** to keep the window floating while you type in other apps, or drag the top bar anywhere.
+- **Smart Auto-Quiet:** Automatically gets softer (or mutes) when you're on a mic call, playing music/videos, or using a fullscreen app.
+- **Quick Shortcut:** Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> anytime to turn sound on or off.
 
 ---
 
-## Switch Flavors (13 Profiles)
+## All 13 Switch Sounds
 
-| Flavor Family | Switches | Pop & Crunch Profile |
+| Category | Sounds | Vibe |
 | :--- | :--- | :--- |
-| **Linear** | Deep Lubed · Silk · Marble | Butter-smooth travel from deep damped bass to crisp clack |
-| **Tactile** | Pebble · Cocoa | Two-stage stem slide + rounded tactile bump before bottom-out |
-| **Clicky** | Bluebird · Spring · Typewriter | Torsion click-bar double-snap, buckling spring ring, and return bell on <kbd>Enter</kbd> |
-| **Quiet** | Scissor · Felt | Whisper-light laptop-quiet & silicone-dampened profiles |
-| **Playful** | Bubble · Marimba · Retro | Kernel bubble pops, pentatonic marimba bars across keys, and 8-bit chiptune blips |
+| **Linear** | Deep Lubed · Silk · Marble | Smooth and clean — from deep bass to bright clack |
+| **Tactile** | Pebble · Cocoa | Gentle physical bump feel before the key bottoms out |
+| **Clicky** | Bluebird · Spring · Typewriter | Crisp mechanical snap, spring ring, and typewriter bell on <kbd>Enter</kbd> |
+| **Quiet** | Scissor · Felt | Soft, low-volume sounds great for late-night typing |
+| **Playful** | Bubble · Marimba · Retro | Fun bubble pops, musical marimba notes, and 8-bit game blips |
 
 ---
 
-## Quick Start & Local Install
+## How to Run & Install
 
-### Pop It Right Now
-Launch [PopcornKeys.exe](build/PopcornKeys.exe) directly:
+### Run Right Away
+Open PowerShell in this folder and run:
 
 ```powershell
 Start-Process ".\build\PopcornKeys.exe"
 ```
 
-### Install Locally + Start Menu Shortcut
-Run this in PowerShell from the project root to install into `%LocalAppData%\Programs\PopcornKeys` and pin **PopcornKeys** to your Start Menu:
+### Install to Your PC + Add Start Menu Shortcut
+Run this once in PowerShell from the project folder:
 
 ```powershell
 $installDir = "$env:LOCALAPPDATA\Programs\PopcornKeys"
@@ -133,61 +153,63 @@ $sc.Save()
 Start-Process "$installDir\PopcornKeys.exe"
 ```
 
-> **Tip:** Toggle **Launch at login** inside PopcornKeys to start with Windows, and drag the popcorn-keycap icon out of the taskbar `^` overflow tray so it stays visible.
+> **Tip:** Turn on **Launch at login** inside PopcornKeys to start it with Windows. If you don't see the popcorn-keycap icon on your taskbar, click the **`^`** arrow near the clock and drag it onto the taskbar.
 
 ---
 
-## Build From Source
+## Build It Yourself
 
-Requires **Windows 10 or Windows 11** only — compiles using the built-in `.NET Framework 4.x` C# compiler (`csc.exe`), WPF, and Windows WASAPI COM interop with zero external packages:
+Works on **Windows 10 and Windows 11** using tools already built into Windows (no extra installs needed):
 
 ```powershell
-# Compile, run full self-tests (synth, audio, hooks, UI), and launch
+# Build, run self-tests, and open the app
 .\build.bat -SelfTest -Run
 
 # Build only
 .\build.bat
 ```
 
-Output binary: `build\PopcornKeys.exe`.
+Your built app is saved to `build\PopcornKeys.exe`.
 
 ---
 
-## Project Layout
+## Files in This Project
 
 ```text
 PopcornKeys/
-├── build.bat              # Batch wrapper for build.ps1
-├── build.ps1              # Compiles src/*.cs with csc.exe into build\PopcornKeys.exe
+├── LICENSE                # License rules
+├── README.md              # This guide
+├── build.bat              # Easy build launcher
+├── build.ps1              # Compiles the app into build\PopcornKeys.exe
 ├── build/
-│   └── PopcornKeys.exe    # Standalone Windows binary (~110 KB)
+│   └── PopcornKeys.exe    # Ready-to-run app (108 KB)
 └── src/
-    ├── Synth.cs           # 13 procedural switch renderers, biquad filters, mouse microswitches
-    ├── SoundEngine.cs     # 24-voice WASAPI stereo mixer, cadence/dwell velocity, device recovery
-    ├── KeyLayout.cs       # Windows VK + extended code mapping to stereo pan & deck flex
-    ├── InputMonitor.cs    # Dedicated-thread WH_KEYBOARD_LL / WH_MOUSE_LL hooks + global hotkey
-    ├── CallDetector.cs    # WASAPI mic/media session detection + fullscreen window detection
-    ├── AppModel.cs        # Registry settings, Launch at login, WPM & daily counter
-    ├── TrayAndTheme.cs    # Pure #000000 OLED palette + custom popcorn-keycap tray icon renderer
-    ├── MainWindow.cs      # Two-column OLED Sound Studio UI + live mini keyboard heatmap
-    ├── WasapiInterop.cs   # COM interop bindings for WASAPI render & capture session APIs
-    └── Program.cs         # Single-instance mutex, dark tray menu, CLI --self-test & --diag
+    ├── Synth.cs           # Generates all 13 keyboard & mouse sounds live
+    ├── SoundEngine.cs     # Plays and mixes sounds with near-zero delay
+    ├── KeyLayout.cs       # Maps each key to left/right sound & size
+    ├── InputMonitor.cs    # Listens for key presses and mouse clicks
+    ├── CallDetector.cs    # Detects active mic calls, media, and fullscreen apps
+    ├── AppModel.cs        # Saves your settings, WPM, and daily key count
+    ├── TrayAndTheme.cs    # Pure #000000 colors and custom tray icon
+    ├── MainWindow.cs      # The dark Sound Studio window
+    ├── WasapiInterop.cs   # Connects to Windows audio APIs
+    └── Program.cs         # Starts the app and tray menu
 ```
 
 ---
 
-## Privacy
+## Privacy & License
 
-- **100% local & offline** — zero telemetry, zero network calls, zero audio recordings.
-- Global hooks only read physical key codes and button events to trigger synthesis; **PopcornKeys never logs, inspects, or stores what you type**.
+- **100% private & offline:** No internet access, no tracking, and no accounts. PopcornKeys only checks *which* key went down to play a sound — it **never reads or saves what you type**.
+- **License ([LICENSE](LICENSE)):** Free to download and use for personal or learning use. You may **not** copy or rebrand PopcornKeys and release it as your own product.
 
 ---
 
-## Uninstall
+## How to Uninstall
 
 1. Turn off **Launch at login** inside PopcornKeys, then right-click the tray icon → **Quit**.
 2. Delete `%LocalAppData%\Programs\PopcornKeys` and `%AppData%\Microsoft\Windows\Start Menu\Programs\PopcornKeys.lnk`.
-3. *(Optional)* Remove `HKCU\Software\PopcornKeys` in Registry Editor.
+3. *(Optional)* Delete `HKCU\Software\PopcornKeys` in Registry Editor.
 
 <div align="center">
 

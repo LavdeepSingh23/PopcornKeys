@@ -10,7 +10,6 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
-using System.Windows.Shell;
 using System.Windows.Threading;
 using FormsScreen = System.Windows.Forms.Screen;
 using FormsCursor = System.Windows.Forms.Cursor;
@@ -26,42 +25,15 @@ namespace Thock
 {
     public sealed class MainWindow : Window
     {
-        private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-        private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
-        private const int DWMWCP_ROUND = 2;
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct OSVERSIONINFOEX
-        {
-            public int dwOSVersionInfoSize;
-            public int dwMajorVersion;
-            public int dwMinorVersion;
-            public int dwBuildNumber;
-            public int dwPlatformId;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
-            public string szCSDVersion;
-            public ushort wServicePackMajor;
-            public ushort wServicePackMinor;
-            public ushort wSuiteMask;
-            public byte wProductType;
-            public byte wReserved;
-        }
-
         [DllImport("user32.dll")]
         private static extern bool SetForegroundWindow(IntPtr hWnd);
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
-        [DllImport("ntdll.dll")]
-        private static extern int RtlGetVersion(ref OSVERSIONINFOEX versionInfo);
-
         private readonly AppModel _model;
         private readonly Action _onQuit;
-        private readonly bool _isWin11;
         private ThemePalette _palette;
 
-        private Family? _filterFamily = null;
+        // null = top-level 5 category cards; non-null = switches inside that family
+        private Family? _openFamily = null;
         private bool _pinned = false;
         private bool _hasMovedManually = false;
 
@@ -83,13 +55,13 @@ namespace Thock
         private ToggleSwitchControl _loginToggle;
         private Slider _volumeSlider;
         private Slider _toneSlider;
-        private StackPanel _switchGridHost;
+        private StackPanel _leftContentHost;
         private MiniKeyboardControl _miniKeyboard;
         private PulseEqualizerControl _pulseEq;
 
         private readonly Dictionary<string, SwitchCard> _switchCards = new Dictionary<string, SwitchCard>();
+        private readonly Dictionary<Family, CategoryCard> _categoryCards = new Dictionary<Family, CategoryCard>();
         private readonly Dictionary<CallMode, SegmentButton> _callButtons = new Dictionary<CallMode, SegmentButton>();
-        private readonly List<FilterPill> _filterPills = new List<FilterPill>();
 
         private bool _syncingUi;
         private DateTime _lastDeactivatedUtc = DateTime.MinValue;
@@ -100,36 +72,17 @@ namespace Thock
             _model = model;
             _onQuit = onQuit;
             _palette = ThemePalette.Current();
-            _isWin11 = GetWindowsBuild() >= 22000;
 
             Title = "PopcornKeys";
-            Width = _isWin11 ? 548 : 572;
+            Width = 576;
             SizeToContent = SizeToContent.Height;
             WindowStyle = WindowStyle.None;
+            AllowsTransparency = true;
+            Background = WpfBrushes.Transparent;
             ShowInTaskbar = false;
             Topmost = true;
             ResizeMode = ResizeMode.NoResize;
             FontFamily = new WpfFontFamily("Segoe UI Variable, Segoe UI");
-            Background = _palette.WindowBg; // Pure #000000
-
-            if (_isWin11)
-            {
-                AllowsTransparency = false;
-                var chrome = new WindowChrome
-                {
-                    GlassFrameThickness = new Thickness(0),
-                    CaptionHeight = 0,
-                    ResizeBorderThickness = new Thickness(0),
-                    CornerRadius = new CornerRadius(0)
-                };
-                WindowChrome.SetWindowChrome(this, chrome);
-                SourceInitialized += delegate { ApplyDwmCorners(); };
-            }
-            else
-            {
-                AllowsTransparency = true;
-                Background = WpfBrushes.Transparent;
-            }
 
             BuildUi();
             SyncFromModel();
@@ -148,36 +101,19 @@ namespace Thock
             {
                 if (e.Key == Key.Escape)
                 {
-                    Hide();
+                    if (_openFamily.HasValue)
+                    {
+                        _openFamily = null;
+                        RebuildLeftMenu();
+                        SyncFromModel();
+                    }
+                    else
+                    {
+                        Hide();
+                    }
                     e.Handled = true;
                 }
             };
-        }
-
-        private static int GetWindowsBuild()
-        {
-            try
-            {
-                var info = new OSVERSIONINFOEX();
-                info.dwOSVersionInfoSize = Marshal.SizeOf(typeof(OSVERSIONINFOEX));
-                if (RtlGetVersion(ref info) == 0) return info.dwBuildNumber;
-            }
-            catch { }
-            return 0;
-        }
-
-        private void ApplyDwmCorners()
-        {
-            try
-            {
-                IntPtr hwnd = new WindowInteropHelper(this).Handle;
-                if (hwnd == IntPtr.Zero) return;
-                int dark = 1;
-                int corner = DWMWCP_ROUND;
-                DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
-                DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
-            }
-            catch { }
         }
 
         public bool WasJustDeactivated()
@@ -219,8 +155,8 @@ namespace Thock
             System.Windows.Point curDip = transform.Transform(new System.Windows.Point(cursor.X, cursor.Y));
 
             double w = ActualWidth > 0 ? ActualWidth : Width;
-            double h = ActualHeight > 0 ? ActualHeight : 460;
-            double margin = 12;
+            double h = ActualHeight > 0 ? ActualHeight : 470;
+            double margin = 6;
 
             double left;
             double top;
@@ -249,14 +185,14 @@ namespace Thock
         private void BuildUi()
         {
             _switchCards.Clear();
+            _categoryCards.Clear();
             _callButtons.Clear();
-            _filterPills.Clear();
 
             var root = new StackPanel { Orientation = WpfOrientation.Vertical };
             root.Children.Add(BuildHeader());
 
             var bodyGrid = new Grid { Margin = new Thickness(0, 2, 0, 10) };
-            bodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(252) });
+            bodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(256) });
             bodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
             bodyGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
@@ -271,44 +207,30 @@ namespace Thock
             root.Children.Add(bodyGrid);
             root.Children.Add(BuildFooter());
 
-            if (_isWin11)
+            // Apple-style 22px rounded OLED #000000 container
+            var shadowOuter = new Border
             {
-                var frame = new Border
-                {
-                    Background = _palette.WindowBg, // Pure #000000
-                    BorderBrush = _palette.WindowBorder,
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(14, 12, 14, 12),
-                    Child = root
-                };
-                Content = frame;
-            }
-            else
+                Padding = new Thickness(12),
+                Background = WpfBrushes.Transparent
+            };
+            var card = new Border
             {
-                var shadowOuter = new Border
+                Background = _palette.WindowBg, // Pure #000000
+                BorderBrush = _palette.WindowBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(22),
+                Padding = new Thickness(16, 14, 16, 14),
+                Effect = new DropShadowEffect
                 {
-                    Padding = new Thickness(12),
-                    Background = WpfBrushes.Transparent
-                };
-                var card = new Border
-                {
-                    Background = _palette.WindowBg, // Pure #000000
-                    BorderBrush = _palette.WindowBorder,
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(14),
-                    Padding = new Thickness(14, 12, 14, 12),
-                    Effect = new DropShadowEffect
-                    {
-                        Color = Colors.Black,
-                        BlurRadius = 20,
-                        ShadowDepth = 4,
-                        Opacity = 0.65
-                    },
-                    Child = root
-                };
-                shadowOuter.Child = card;
-                Content = shadowOuter;
-            }
+                    Color = Colors.Black,
+                    BlurRadius = 22,
+                    ShadowDepth = 4,
+                    Opacity = 0.75
+                },
+                Child = root
+            };
+            shadowOuter.Child = card;
+            Content = shadowOuter;
         }
 
         private UIElement BuildHeader()
@@ -338,7 +260,6 @@ namespace Thock
                 VerticalAlignment = WpfVerticalAlignment.Center
             };
 
-            // Modern Popcorn + Keycap logo next to title
             left.Children.Add(MakeHeaderLogo());
 
             left.Children.Add(new TextBlock
@@ -373,7 +294,7 @@ namespace Thock
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(99),
-                Padding = new Thickness(9, 3, 9, 3),
+                Padding = new Thickness(10, 3.5, 10, 3.5),
                 Margin = new Thickness(10, 0, 10, 0),
                 VerticalAlignment = WpfVerticalAlignment.Center,
                 Child = badgeStack
@@ -410,8 +331,8 @@ namespace Thock
                 Background = _palette.ButtonBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(7),
-                Padding = new Thickness(9, 4, 9, 4),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(11, 4.5, 11, 4.5),
                 Margin = new Thickness(0, 0, 10, 0),
                 Cursor = WpfCursors.Hand,
                 ToolTip = "Keep PopcornKeys floating on top while you type in other apps",
@@ -442,48 +363,46 @@ namespace Thock
         {
             var box = new Border
             {
-                Width = 26,
-                Height = 26,
-                CornerRadius = new CornerRadius(7),
+                Width = 28,
+                Height = 28,
+                CornerRadius = new CornerRadius(9),
                 Background = _palette.CardBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
                 VerticalAlignment = WpfVerticalAlignment.Center
             };
 
-            var canvas = new Canvas { Width = 24, Height = 24 };
+            var canvas = new Canvas { Width = 26, Height = 26 };
 
-            // Popcorn puff lobes
             var puffBrush = new SolidColorBrush(WpfColor.FromRgb(255, 248, 224));
             var butterBrush = new SolidColorBrush(WpfColor.FromRgb(245, 190, 68));
 
             var l1 = new Ellipse { Width = 7.5, Height = 7.5, Fill = puffBrush };
-            Canvas.SetLeft(l1, 4.5); Canvas.SetTop(l1, 4.0);
+            Canvas.SetLeft(l1, 5.5); Canvas.SetTop(l1, 4.8);
             canvas.Children.Add(l1);
 
             var l2 = new Ellipse { Width = 7.5, Height = 7.5, Fill = puffBrush };
-            Canvas.SetLeft(l2, 12.0); Canvas.SetTop(l2, 4.2);
+            Canvas.SetLeft(l2, 13.0); Canvas.SetTop(l2, 5.0);
             canvas.Children.Add(l2);
 
             var l3 = new Ellipse { Width = 8.0, Height = 8.0, Fill = puffBrush };
-            Canvas.SetLeft(l3, 8.0); Canvas.SetTop(l3, 1.8);
+            Canvas.SetLeft(l3, 9.0); Canvas.SetTop(l3, 2.5);
             canvas.Children.Add(l3);
 
             var core = new Ellipse { Width = 5.8, Height = 5.4, Fill = butterBrush };
-            Canvas.SetLeft(core, 9.1); Canvas.SetTop(core, 5.2);
+            Canvas.SetLeft(core, 10.1); Canvas.SetTop(core, 5.8);
             canvas.Children.Add(core);
 
-            // Keycap base
             var skirt = new Border
             {
-                Width = 17,
+                Width = 17.5,
                 Height = 10.5,
-                CornerRadius = new CornerRadius(2.8),
-                Background = new SolidColorBrush(WpfColor.FromRgb(235, 235, 240)),
+                CornerRadius = new CornerRadius(3.5),
+                Background = new SolidColorBrush(WpfColor.FromRgb(238, 238, 244)),
                 BorderBrush = new SolidColorBrush(WpfColor.FromRgb(120, 120, 132)),
                 BorderThickness = new Thickness(0.8, 0.8, 0.8, 2.0)
             };
-            Canvas.SetLeft(skirt, 3.5); Canvas.SetTop(skirt, 11.0);
+            Canvas.SetLeft(skirt, 4.2); Canvas.SetTop(skirt, 11.8);
             canvas.Children.Add(skirt);
 
             box.Child = canvas;
@@ -514,154 +433,93 @@ namespace Thock
         private UIElement BuildLeftSwitchesColumn()
         {
             var outer = WrapSectionCard(null, new Thickness(0));
-            outer.Padding = new Thickness(9);
+            outer.Padding = new Thickness(11);
 
-            var colStack = new StackPanel { Orientation = WpfOrientation.Vertical };
-            colStack.Children.Add(BuildFilterBar());
+            _leftContentHost = new StackPanel { Orientation = WpfOrientation.Vertical };
+            RebuildLeftMenu();
 
-            _switchGridHost = new StackPanel { Orientation = WpfOrientation.Vertical };
-
-            var scroller = new ScrollViewer
-            {
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                MaxHeight = 408,
-                Content = _switchGridHost
-            };
-            // Custom ultra-slim dark scrollbar style (completely eliminates the white Windows 7 scrollbar)
-            scroller.Resources.Add(typeof(ScrollBar), BuildDarkScrollBarStyle());
-
-            colStack.Children.Add(scroller);
-            RebuildSwitchSections();
-
-            outer.Child = colStack;
+            outer.Child = _leftContentHost;
             return outer;
         }
 
-        private Style BuildDarkScrollBarStyle()
+        private void RebuildLeftMenu()
         {
-            string xaml =
-                "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
-                "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>" +
-                "<Setter Property='Width' Value='5'/>" +
-                "<Setter Property='MinWidth' Value='5'/>" +
-                "<Setter Property='Background' Value='Transparent'/>" +
-                "<Setter Property='Template'>" +
-                "<Setter.Value><ControlTemplate TargetType='ScrollBar'>" +
-                "<Grid Background='Transparent' Width='5'>" +
-                "<Track x:Name='PART_Track' IsDirectionReversed='True'>" +
-                "<Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Opacity='0' Focusable='False'/></Track.DecreaseRepeatButton>" +
-                "<Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Opacity='0' Focusable='False'/></Track.IncreaseRepeatButton>" +
-                "<Track.Thumb>" +
-                "<Thumb Cursor='Hand'>" +
-                "<Thumb.Template><ControlTemplate TargetType='Thumb'>" +
-                "<Border Background='#3A3A44' CornerRadius='2.5' Margin='0,2,0,2'/>" +
-                "</ControlTemplate></Thumb.Template>" +
-                "</Thumb>" +
-                "</Track.Thumb>" +
-                "</Track>" +
-                "</Grid>" +
-                "</ControlTemplate></Setter.Value>" +
-                "</Setter>" +
-                "</Style>";
-            return (Style)System.Windows.Markup.XamlReader.Parse(xaml);
-        }
-
-        private UIElement BuildFilterBar()
-        {
-            var bar = new Border
-            {
-                Background = _palette.SegmentBg,
-                BorderBrush = _palette.Divider,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(7),
-                Padding = new Thickness(2),
-                Margin = new Thickness(0, 0, 0, 7)
-            };
-            var grid = new UniformGrid { Columns = 6 };
-
-            string[] shortTitles = new string[] { "All", "Lin", "Tac", "Clk", "Qui", "Play" };
-            var allPill = new FilterPill(shortTitles[0], null, _palette, delegate(Family? fam)
-            {
-                _filterFamily = fam;
-                RefreshFilterPills();
-                RebuildSwitchSections();
-                SyncFromModel();
-            });
-            _filterPills.Add(allPill);
-            grid.Children.Add(allPill);
-
-            for (int i = 0; i < FamilyInfo.All.Length; i++)
-            {
-                Family f = FamilyInfo.All[i];
-                var pill = new FilterPill(shortTitles[i + 1], f, _palette, delegate(Family? fam)
-                {
-                    _filterFamily = fam;
-                    RefreshFilterPills();
-                    RebuildSwitchSections();
-                    SyncFromModel();
-                });
-                pill.ToolTip = FamilyInfo.Title(f);
-                _filterPills.Add(pill);
-                grid.Children.Add(pill);
-            }
-
-            RefreshFilterPills();
-            bar.Child = grid;
-            return bar;
-        }
-
-        private void RefreshFilterPills()
-        {
-            for (int i = 0; i < _filterPills.Count; i++)
-            {
-                _filterPills[i].Selected = (_filterPills[i].FamilyFilter == _filterFamily);
-            }
-        }
-
-        private void RebuildSwitchSections()
-        {
-            _switchGridHost.Children.Clear();
+            _leftContentHost.Children.Clear();
             _switchCards.Clear();
+            _categoryCards.Clear();
 
-            var visibleFamilies = new List<Family>();
-            for (int f = 0; f < FamilyInfo.All.Length; f++)
+            if (!_openFamily.HasValue)
             {
-                if (!_filterFamily.HasValue || _filterFamily.Value == FamilyInfo.All[f])
+                // Top-level menu: only the 5 switch families (Linear, Tactile, Clicky, Quiet, Playful)
+                _leftContentHost.Children.Add(new TextBlock
                 {
-                    visibleFamilies.Add(FamilyInfo.All[f]);
+                    Text = "SWITCH STYLES",
+                    FontSize = 9.5,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = _palette.TextSecondary,
+                    Margin = new Thickness(4, 0, 0, 8)
+                });
+
+                for (int i = 0; i < FamilyInfo.All.Length; i++)
+                {
+                    Family fam = FamilyInfo.All[i];
+                    var card = new CategoryCard(fam, FamilySummary(fam), _palette, delegate(Family selected)
+                    {
+                        _openFamily = selected;
+                        RebuildLeftMenu();
+                        SyncFromModel();
+                    });
+                    if (i < FamilyInfo.All.Length - 1)
+                    {
+                        card.Margin = new Thickness(0, 0, 0, 7);
+                    }
+                    _categoryCards[fam] = card;
+                    _leftContentHost.Children.Add(card);
                 }
             }
-
-            for (int f = 0; f < visibleFamilies.Count; f++)
+            else
             {
-                Family family = visibleFamilies[f];
+                Family fam = _openFamily.Value;
+
+                // Header with Back button + selected family name
+                var navGrid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+                navGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                navGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+                var backBtn = MakePillButton("← Back", delegate
+                {
+                    _openFamily = null;
+                    RebuildLeftMenu();
+                    SyncFromModel();
+                });
+                Grid.SetColumn(backBtn, 0);
+                navGrid.Children.Add(backBtn);
+
+                var famLabel = new TextBlock
+                {
+                    Text = FamilyInfo.Title(fam),
+                    FontSize = 13,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = _palette.TextPrimary,
+                    HorizontalAlignment = WpfHorizontalAlignment.Right,
+                    VerticalAlignment = WpfVerticalAlignment.Center,
+                    Margin = new Thickness(8, 0, 4, 0)
+                };
+                Grid.SetColumn(famLabel, 1);
+                navGrid.Children.Add(famLabel);
+                _leftContentHost.Children.Add(navGrid);
+
+                // Clean Apple-rounded switch cards inside the selected category
                 var famProfiles = new List<SwitchProfile>();
                 for (int i = 0; i < SwitchProfile.All.Length; i++)
                 {
-                    if (SwitchProfile.All[i].Family == family) famProfiles.Add(SwitchProfile.All[i]);
+                    if (SwitchProfile.All[i].Family == fam) famProfiles.Add(SwitchProfile.All[i]);
                 }
 
-                var famStack = new StackPanel
-                {
-                    Orientation = WpfOrientation.Vertical,
-                    Margin = new Thickness(0, 0, 0, f == visibleFamilies.Count - 1 ? 0 : 5)
-                };
-
-                famStack.Children.Add(new TextBlock
-                {
-                    Text = FamilyInfo.Title(family).ToUpperInvariant(),
-                    FontSize = 8.8,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = _palette.TextSecondary,
-                    Margin = new Thickness(3, 0, 0, 2.5)
-                });
-
-                var grid = new UniformGrid { Columns = 2 };
                 for (int i = 0; i < famProfiles.Count; i++)
                 {
                     SwitchProfile prof = famProfiles[i];
-                    var btn = new SwitchCard(prof, _palette, delegate(string id)
+                    var card = new SwitchCard(prof, _palette, delegate(string id)
                     {
                         if (_model.ProfileId == id)
                         {
@@ -672,11 +530,26 @@ namespace Thock
                             _model.ProfileId = id;
                         }
                     });
-                    _switchCards[prof.Id] = btn;
-                    grid.Children.Add(btn);
+                    if (i < famProfiles.Count - 1)
+                    {
+                        card.Margin = new Thickness(0, 0, 0, 8);
+                    }
+                    _switchCards[prof.Id] = card;
+                    _leftContentHost.Children.Add(card);
                 }
-                famStack.Children.Add(grid);
-                _switchGridHost.Children.Add(famStack);
+            }
+        }
+
+        private static string FamilySummary(Family fam)
+        {
+            switch (fam)
+            {
+                case Family.Linear: return "3 switches · smooth & deep";
+                case Family.Tactile: return "2 switches · rounded bump";
+                case Family.Clicky: return "3 switches · crisp & snappy";
+                case Family.Quiet: return "2 switches · soft & muted";
+                case Family.Playful: return "3 switches · pops & notes";
+                default: return "";
             }
         }
 
@@ -705,8 +578,8 @@ namespace Thock
                 Background = _palette.SegmentBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(8, 2.5, 8, 2.5),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(9, 3, 9, 3),
                 Child = _wpmBadgeText
             };
             Grid.SetColumn(wpmPill, 0);
@@ -733,8 +606,8 @@ namespace Thock
                 Background = _palette.ButtonHoverBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(6, 2, 6, 2),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(8, 2.5, 8, 2.5),
                 Visibility = Visibility.Collapsed,
                 Child = _contextBadgeText
             };
@@ -760,8 +633,8 @@ namespace Thock
                 Background = _palette.CardBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(11, 9, 11, 9),
+                CornerRadius = new CornerRadius(15),
+                Padding = new Thickness(12, 10, 12, 10),
                 Margin = margin,
                 Child = child
             };
@@ -928,9 +801,9 @@ namespace Thock
                 Background = _palette.SegmentBg,
                 BorderBrush = _palette.Divider,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(7),
-                Padding = new Thickness(2),
-                Width = 154
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(2.5),
+                Width = 156
             };
             var segGrid = new UniformGrid { Columns = 3 };
             for (int i = 0; i < CallModeInfo.All.Length; i++)
@@ -994,8 +867,8 @@ namespace Thock
                 Background = _palette.CardBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1, 1, 1, 2),
-                CornerRadius = new CornerRadius(4),
-                Padding = new Thickness(5, 1, 5, 1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(6, 1.5, 6, 1.5),
                 Margin = new Thickness(0, 0, 3, 0),
                 Child = new TextBlock
                 {
@@ -1014,8 +887,8 @@ namespace Thock
                 Background = _palette.ButtonBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(7),
-                Padding = new Thickness(10, 4, 10, 4),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(11, 4.5, 11, 4.5),
                 Cursor = WpfCursors.Hand,
                 Child = new TextBlock
                 {
@@ -1180,9 +1053,9 @@ namespace Thock
             _syncingUi = true;
             try
             {
+                SwitchProfile active = SwitchProfile.ById(_model.ProfileId);
                 if (_badgeNameText != null && _badgeFamText != null)
                 {
-                    SwitchProfile active = SwitchProfile.ById(_model.ProfileId);
                     _badgeNameText.Text = active.Name;
                     _badgeFamText.Text = "· " + FamilyInfo.Title(active.Family);
                 }
@@ -1224,6 +1097,10 @@ namespace Thock
                 if (_mediaToggle != null) _mediaToggle.IsOn = _model.MediaAware;
                 if (_loginToggle != null) _loginToggle.IsOn = _model.LaunchAtLogin;
 
+                foreach (KeyValuePair<Family, CategoryCard> kv in _categoryCards)
+                {
+                    kv.Value.SetActiveSwitch(kv.Key == active.Family ? active.Name : null);
+                }
                 foreach (KeyValuePair<string, SwitchCard> kv in _switchCards)
                 {
                     kv.Value.Selected = (kv.Key == _model.ProfileId);
@@ -1347,7 +1224,7 @@ namespace Thock
                         {
                             Height = 11.5,
                             Margin = new Thickness(1, 0, 1, 0),
-                            CornerRadius = new CornerRadius(2.4),
+                            CornerRadius = new CornerRadius(3.2),
                             Background = p.ButtonBg,
                             BorderBrush = p.Divider,
                             BorderThickness = new Thickness(0.9)
@@ -1429,68 +1306,121 @@ namespace Thock
             }
         }
 
-        private sealed class FilterPill : Border
+        /// <summary>Apple-rounded top-level category card (Linear, Tactile, Clicky, Quiet, Playful).</summary>
+        private sealed class CategoryCard : Border
         {
             private readonly ThemePalette _p;
-            private readonly TextBlock _label;
-            public readonly Family? FamilyFilter;
-            private bool _selected;
+            private readonly TextBlock _titleText;
+            private readonly TextBlock _subText;
+            private readonly Border _activePill;
+            private readonly TextBlock _activePillText;
+            private bool _hasActive;
             private bool _hovered;
 
-            public FilterPill(string text, Family? familyFilter, ThemePalette p, Action<Family?> onClick)
+            public CategoryCard(Family family, string summary, ThemePalette p, Action<Family> onOpen)
             {
-                FamilyFilter = familyFilter;
                 _p = p;
-                CornerRadius = new CornerRadius(5);
-                Padding = new Thickness(2, 4, 2, 4);
+                CornerRadius = new CornerRadius(13);
+                BorderThickness = new Thickness(1);
+                Padding = new Thickness(13, 11, 13, 11);
                 Cursor = WpfCursors.Hand;
 
-                _label = new TextBlock
+                var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var stack = new StackPanel { Orientation = WpfOrientation.Vertical };
+                _titleText = new TextBlock
                 {
-                    Text = text,
-                    FontSize = 10.2,
-                    HorizontalAlignment = WpfHorizontalAlignment.Center,
-                    VerticalAlignment = WpfVerticalAlignment.Center
+                    Text = FamilyInfo.Title(family),
+                    FontSize = 13,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = p.TextPrimary
                 };
-                Child = _label;
+                stack.Children.Add(_titleText);
+
+                _subText = new TextBlock
+                {
+                    Text = summary,
+                    FontSize = 10,
+                    Foreground = p.TextSecondary,
+                    Margin = new Thickness(0, 1.5, 0, 0)
+                };
+                stack.Children.Add(_subText);
+                Grid.SetColumn(stack, 0);
+                grid.Children.Add(stack);
+
+                _activePillText = new TextBlock
+                {
+                    FontSize = 9.5,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = new SolidColorBrush(Colors.Black)
+                };
+                _activePill = new Border
+                {
+                    Background = p.AccentBrush,
+                    CornerRadius = new CornerRadius(99),
+                    Padding = new Thickness(7, 2, 7, 2),
+                    Margin = new Thickness(6, 0, 8, 0),
+                    VerticalAlignment = WpfVerticalAlignment.Center,
+                    Visibility = Visibility.Collapsed,
+                    Child = _activePillText
+                };
+                Grid.SetColumn(_activePill, 1);
+                grid.Children.Add(_activePill);
+
+                var chevron = new TextBlock
+                {
+                    Text = "›",
+                    FontSize = 16,
+                    FontWeight = FontWeights.Medium,
+                    Foreground = p.TextSecondary,
+                    VerticalAlignment = WpfVerticalAlignment.Center,
+                    Margin = new Thickness(0, -2, 0, 0)
+                };
+                Grid.SetColumn(chevron, 2);
+                grid.Children.Add(chevron);
+
+                Child = grid;
 
                 MouseEnter += delegate { _hovered = true; Refresh(); };
                 MouseLeave += delegate { _hovered = false; Refresh(); };
-                MouseLeftButtonUp += delegate { onClick(FamilyFilter); };
+                MouseLeftButtonUp += delegate { onOpen(family); };
                 Refresh();
             }
 
-            public bool Selected
+            public void SetActiveSwitch(string switchName)
             {
-                get { return _selected; }
-                set { _selected = value; Refresh(); }
+                _hasActive = !string.IsNullOrEmpty(switchName);
+                _activePill.Visibility = _hasActive ? Visibility.Visible : Visibility.Collapsed;
+                if (_hasActive) _activePillText.Text = switchName;
+                Refresh();
             }
 
             private void Refresh()
             {
-                if (_selected)
+                if (_hasActive)
                 {
-                    Background = _p.AccentBrush;
-                    _label.Foreground = new SolidColorBrush(Colors.Black);
-                    _label.FontWeight = FontWeights.SemiBold;
+                    Background = _hovered ? _p.CardHoverBg : _p.KeycapActiveBg;
+                    BorderBrush = _p.AccentBrush;
                 }
                 else
                 {
-                    Background = _hovered ? _p.CardHoverBg : WpfBrushes.Transparent;
-                    _label.Foreground = _p.TextSecondary;
-                    _label.FontWeight = FontWeights.Medium;
+                    Background = _hovered ? _p.CardHoverBg : _p.ButtonBg;
+                    BorderBrush = _hovered ? _p.WindowBorder : _p.Divider;
                 }
             }
         }
 
-        /// <summary>Clean monochrome 3D mechanical keycap card without colored dots.</summary>
+        /// <summary>Apple-rounded full-width switch card inside an opened category.</summary>
         private sealed class SwitchCard : Border
         {
             private readonly ThemePalette _p;
             private readonly Border _capFace;
-            private readonly Border _accentBar;
             private readonly TextBlock _nameText;
             private readonly TextBlock _blurbText;
+            private readonly Border _selectedPill;
             private bool _selected;
             private bool _hovered;
             private bool _pressed;
@@ -1498,34 +1428,22 @@ namespace Thock
             public SwitchCard(SwitchProfile profile, ThemePalette p, Action<string> onClick)
             {
                 _p = p;
-                Margin = new Thickness(1.5);
-                CornerRadius = new CornerRadius(7);
+                CornerRadius = new CornerRadius(13);
                 Background = p.KeycapLipBg;
-                Padding = new Thickness(1, 1, 1, 2.5);
+                Padding = new Thickness(1, 1, 1, 3);
                 Cursor = WpfCursors.Hand;
                 ToolTip = profile.Name + " (" + profile.Blurb + ") — click to select & hear";
 
                 _capFace = new Border
                 {
-                    CornerRadius = new CornerRadius(6.5),
+                    CornerRadius = new CornerRadius(12),
                     BorderThickness = new Thickness(1),
-                    Padding = new Thickness(7, 4.5, 6, 4.5)
+                    Padding = new Thickness(12, 10, 12, 10)
                 };
 
                 var row = new Grid();
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-                _accentBar = new Border
-                {
-                    Width = 3,
-                    CornerRadius = new CornerRadius(1.5),
-                    Margin = new Thickness(0, 1, 6, 1),
-                    Background = p.AccentBrush,
-                    Visibility = Visibility.Collapsed
-                };
-                Grid.SetColumn(_accentBar, 0);
-                row.Children.Add(_accentBar);
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                 var stack = new StackPanel
                 {
@@ -1535,21 +1453,39 @@ namespace Thock
                 _nameText = new TextBlock
                 {
                     Text = profile.Name,
-                    FontSize = 11.2,
-                    FontWeight = FontWeights.Medium,
+                    FontSize = 12.8,
+                    FontWeight = FontWeights.SemiBold,
                     Foreground = p.TextPrimary
                 };
                 stack.Children.Add(_nameText);
                 _blurbText = new TextBlock
                 {
                     Text = profile.Blurb,
-                    FontSize = 8.8,
+                    FontSize = 10.2,
                     Foreground = p.TextSecondary,
-                    TextTrimming = TextTrimming.CharacterEllipsis
+                    Margin = new Thickness(0, 1.5, 0, 0)
                 };
                 stack.Children.Add(_blurbText);
-                Grid.SetColumn(stack, 1);
+                Grid.SetColumn(stack, 0);
                 row.Children.Add(stack);
+
+                _selectedPill = new Border
+                {
+                    Background = p.AccentBrush,
+                    CornerRadius = new CornerRadius(99),
+                    Padding = new Thickness(8, 2.5, 8, 2.5),
+                    VerticalAlignment = WpfVerticalAlignment.Center,
+                    Visibility = Visibility.Collapsed,
+                    Child = new TextBlock
+                    {
+                        Text = "Active",
+                        FontSize = 9.8,
+                        FontWeight = FontWeights.SemiBold,
+                        Foreground = new SolidColorBrush(Colors.Black)
+                    }
+                };
+                Grid.SetColumn(_selectedPill, 1);
+                row.Children.Add(_selectedPill);
 
                 _capFace.Child = row;
                 Child = _capFace;
@@ -1569,21 +1505,19 @@ namespace Thock
 
             private void Refresh()
             {
-                Padding = _pressed ? new Thickness(1, 2.2, 1, 1.3) : new Thickness(1, 1, 1, 2.5);
+                Padding = _pressed ? new Thickness(1, 2.5, 1, 1.5) : new Thickness(1, 1, 1, 3);
                 if (_selected)
                 {
                     _capFace.Background = _p.KeycapActiveBg;
                     _capFace.BorderBrush = _p.AccentBrush;
-                    _accentBar.Visibility = Visibility.Visible;
-                    _nameText.FontWeight = FontWeights.SemiBold;
+                    _selectedPill.Visibility = Visibility.Visible;
                     _blurbText.Foreground = _p.TextPrimary;
                 }
                 else
                 {
-                    _capFace.Background = _hovered ? _p.CardHoverBg : _p.CardBg;
+                    _capFace.Background = _hovered ? _p.CardHoverBg : _p.ButtonBg;
                     _capFace.BorderBrush = _hovered ? _p.WindowBorder : _p.Divider;
-                    _accentBar.Visibility = Visibility.Collapsed;
-                    _nameText.FontWeight = FontWeights.Medium;
+                    _selectedPill.Visibility = Visibility.Collapsed;
                     _blurbText.Foreground = _p.TextSecondary;
                 }
             }
@@ -1599,8 +1533,8 @@ namespace Thock
             public SegmentButton(string text, ThemePalette p, Action onClick)
             {
                 _p = p;
-                CornerRadius = new CornerRadius(5);
-                Padding = new Thickness(4, 3, 4, 3);
+                CornerRadius = new CornerRadius(99);
+                Padding = new Thickness(4, 3.5, 4, 3.5);
                 Cursor = WpfCursors.Hand;
 
                 _label = new TextBlock
@@ -1653,9 +1587,9 @@ namespace Thock
             public ToggleSwitchControl(ThemePalette p, bool compact)
             {
                 _p = p;
-                double w = compact ? 32 : 38;
-                double h = compact ? 18 : 21;
-                double k = compact ? 12 : 15;
+                double w = compact ? 34 : 40;
+                double h = compact ? 19 : 22;
+                double k = compact ? 13 : 16;
 
                 Background = WpfBrushes.Transparent;
                 Cursor = WpfCursors.Hand;
