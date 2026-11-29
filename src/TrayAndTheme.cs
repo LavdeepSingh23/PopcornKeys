@@ -46,19 +46,19 @@ namespace Thock
 
             p.WindowBg = Freeze(new WpfBrush(WpfColor.FromRgb(0, 0, 0)));
             p.GlassBg = Freeze(new WpfBrush(WpfColor.FromRgb(0, 0, 0)));
-            p.WindowBorder = Freeze(new WpfBrush(WpfColor.FromRgb(46, 46, 54)));
-            p.Divider = Freeze(new WpfBrush(WpfColor.FromRgb(34, 34, 40)));
-            p.TextPrimary = Freeze(new WpfBrush(WpfColor.FromRgb(250, 250, 252)));
-            p.TextSecondary = Freeze(new WpfBrush(WpfColor.FromRgb(162, 162, 174)));
-            p.CardBg = Freeze(new WpfBrush(WpfColor.FromRgb(13, 13, 16)));
-            p.CardHoverBg = Freeze(new WpfBrush(WpfColor.FromRgb(26, 26, 32)));
+            p.WindowBorder = Freeze(new WpfBrush(WpfColor.FromRgb(54, 54, 64)));
+            p.Divider = Freeze(new WpfBrush(WpfColor.FromRgb(40, 40, 48)));
+            p.TextPrimary = Freeze(new WpfBrush(WpfColor.FromRgb(252, 252, 255)));
+            p.TextSecondary = Freeze(new WpfBrush(WpfColor.FromRgb(180, 180, 194)));
+            p.CardBg = Freeze(new WpfBrush(WpfColor.FromRgb(12, 12, 15)));
+            p.CardHoverBg = Freeze(new WpfBrush(WpfColor.FromRgb(38, 38, 48)));
             p.KeycapLipBg = Freeze(new WpfBrush(WpfColor.FromRgb(5, 5, 7)));
-            p.KeycapActiveBg = Freeze(new WpfBrush(WpfColor.FromRgb(28, 28, 34)));
-            p.SegmentBg = Freeze(new WpfBrush(WpfColor.FromRgb(16, 16, 20)));
-            p.TrackBg = Freeze(new WpfBrush(WpfColor.FromRgb(42, 42, 50)));
-            p.ToggleOffBg = Freeze(new WpfBrush(WpfColor.FromRgb(56, 56, 64)));
-            p.ButtonBg = Freeze(new WpfBrush(WpfColor.FromRgb(20, 20, 25)));
-            p.ButtonHoverBg = Freeze(new WpfBrush(WpfColor.FromRgb(36, 36, 44)));
+            p.KeycapActiveBg = Freeze(new WpfBrush(WpfColor.FromRgb(34, 34, 42)));
+            p.SegmentBg = Freeze(new WpfBrush(WpfColor.FromRgb(18, 18, 24)));
+            p.TrackBg = Freeze(new WpfBrush(WpfColor.FromRgb(48, 48, 58)));
+            p.ToggleOffBg = Freeze(new WpfBrush(WpfColor.FromRgb(64, 64, 74)));
+            p.ButtonBg = Freeze(new WpfBrush(WpfColor.FromRgb(24, 24, 30)));
+            p.ButtonHoverBg = Freeze(new WpfBrush(WpfColor.FromRgb(40, 40, 50)));
             return p;
         }
 

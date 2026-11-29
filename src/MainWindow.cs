@@ -314,7 +314,7 @@ namespace Thock
                 VerticalAlignment = WpfVerticalAlignment.Center
             };
 
-            var demoBtn = MakePillButton("Hear", delegate { _model.Sound.Demo(); });
+            var demoBtn = MakeIconPillButton("Hear", "M 1.5,1 L 7.5,4.5 L 1.5,8 Z", true, delegate { _model.Sound.Demo(); });
             demoBtn.Margin = new Thickness(0, 0, 6, 0);
             demoBtn.ToolTip = "Play a short typing demo with the selected switch";
             right.Children.Add(demoBtn);
@@ -324,7 +324,8 @@ namespace Thock
                 Text = "Pin",
                 FontSize = 11,
                 FontWeight = FontWeights.Medium,
-                Foreground = _palette.TextSecondary
+                Foreground = _palette.TextPrimary,
+                VerticalAlignment = WpfVerticalAlignment.Center
             };
             _pinButton = new Border
             {
@@ -363,47 +364,52 @@ namespace Thock
         {
             var box = new Border
             {
-                Width = 28,
-                Height = 28,
-                CornerRadius = new CornerRadius(9),
-                Background = _palette.CardBg,
+                Width = 30,
+                Height = 30,
+                CornerRadius = new CornerRadius(9.5),
+                Background = _palette.ButtonBg,
                 BorderBrush = _palette.WindowBorder,
                 BorderThickness = new Thickness(1),
                 VerticalAlignment = WpfVerticalAlignment.Center
             };
 
-            var canvas = new Canvas { Width = 26, Height = 26 };
+            var canvas = new Canvas { Width = 28, Height = 28 };
 
-            var puffBrush = new SolidColorBrush(WpfColor.FromRgb(255, 248, 224));
-            var butterBrush = new SolidColorBrush(WpfColor.FromRgb(245, 190, 68));
-
-            var l1 = new Ellipse { Width = 7.5, Height = 7.5, Fill = puffBrush };
-            Canvas.SetLeft(l1, 5.5); Canvas.SetTop(l1, 4.8);
-            canvas.Children.Add(l1);
-
-            var l2 = new Ellipse { Width = 7.5, Height = 7.5, Fill = puffBrush };
-            Canvas.SetLeft(l2, 13.0); Canvas.SetTop(l2, 5.0);
-            canvas.Children.Add(l2);
-
-            var l3 = new Ellipse { Width = 8.0, Height = 8.0, Fill = puffBrush };
-            Canvas.SetLeft(l3, 9.0); Canvas.SetTop(l3, 2.5);
-            canvas.Children.Add(l3);
-
-            var core = new Ellipse { Width = 5.8, Height = 5.4, Fill = butterBrush };
-            Canvas.SetLeft(core, 10.1); Canvas.SetTop(core, 5.8);
-            canvas.Children.Add(core);
-
-            var skirt = new Border
+            // Clean geometric popcorn cloud silhouette popping from a crisp keycap
+            var puffGeo = Geometry.Parse("M 8,12 C 6,12 5,9.5 6.8,8 C 6.8,5.8 9.2,4.5 11.2,5.6 C 12.2,3.6 15.8,3.6 16.8,5.6 C 18.8,4.5 21.2,5.8 21.2,8 C 23,9.5 22,12 20,12 Z");
+            canvas.Children.Add(new Path
             {
-                Width = 17.5,
-                Height = 10.5,
+                Data = puffGeo,
+                Fill = new SolidColorBrush(WpfColor.FromRgb(255, 250, 232)),
+                Stroke = new SolidColorBrush(WpfColor.FromRgb(245, 196, 81)),
+                StrokeThickness = 1.0,
+                StrokeLineJoin = PenLineJoin.Round
+            });
+
+            // Warm buttery accent kernel dot inside the puff
+            var kernel = new Ellipse
+            {
+                Width = 4.2,
+                Height = 4.2,
+                Fill = new SolidColorBrush(WpfColor.FromRgb(245, 190, 68))
+            };
+            Canvas.SetLeft(kernel, 11.9);
+            Canvas.SetTop(kernel, 6.8);
+            canvas.Children.Add(kernel);
+
+            // Crisp keycap base below
+            var keycap = new Border
+            {
+                Width = 17,
+                Height = 10,
                 CornerRadius = new CornerRadius(3.5),
-                Background = new SolidColorBrush(WpfColor.FromRgb(238, 238, 244)),
-                BorderBrush = new SolidColorBrush(WpfColor.FromRgb(120, 120, 132)),
+                Background = new SolidColorBrush(WpfColor.FromRgb(248, 248, 252)),
+                BorderBrush = new SolidColorBrush(WpfColor.FromRgb(150, 150, 165)),
                 BorderThickness = new Thickness(0.8, 0.8, 0.8, 2.0)
             };
-            Canvas.SetLeft(skirt, 4.2); Canvas.SetTop(skirt, 11.8);
-            canvas.Children.Add(skirt);
+            Canvas.SetLeft(keycap, 5.5);
+            Canvas.SetTop(keycap, 12.6);
+            canvas.Children.Add(keycap);
 
             box.Child = canvas;
             return box;
@@ -425,7 +431,7 @@ namespace Thock
                 _pinButton.Background = _palette.ButtonBg;
                 _pinButton.BorderBrush = _palette.WindowBorder;
                 _pinText.Text = "Pin";
-                _pinText.Foreground = _palette.TextSecondary;
+                _pinText.Foreground = _palette.TextPrimary;
                 _pinText.FontWeight = FontWeights.Medium;
             }
         }
@@ -433,7 +439,7 @@ namespace Thock
         private UIElement BuildLeftSwitchesColumn()
         {
             var outer = WrapSectionCard(null, new Thickness(0));
-            outer.Padding = new Thickness(11);
+            outer.Padding = new Thickness(12);
 
             _leftContentHost = new StackPanel { Orientation = WpfOrientation.Vertical };
             RebuildLeftMenu();
@@ -450,20 +456,19 @@ namespace Thock
 
             if (!_openFamily.HasValue)
             {
-                // Top-level menu: only the 5 switch families (Linear, Tactile, Clicky, Quiet, Playful)
                 _leftContentHost.Children.Add(new TextBlock
                 {
-                    Text = "SWITCH STYLES",
-                    FontSize = 9.5,
+                    Text = "SWITCHES",
+                    FontSize = 10,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = _palette.TextSecondary,
-                    Margin = new Thickness(4, 0, 0, 8)
+                    Margin = new Thickness(4, 0, 0, 9)
                 });
 
                 for (int i = 0; i < FamilyInfo.All.Length; i++)
                 {
                     Family fam = FamilyInfo.All[i];
-                    var card = new CategoryCard(fam, FamilySummary(fam), _palette, delegate(Family selected)
+                    var card = new CategoryCard(fam, _palette, delegate(Family selected)
                     {
                         _openFamily = selected;
                         RebuildLeftMenu();
@@ -471,7 +476,7 @@ namespace Thock
                     });
                     if (i < FamilyInfo.All.Length - 1)
                     {
-                        card.Margin = new Thickness(0, 0, 0, 7);
+                        card.Margin = new Thickness(0, 0, 0, 8);
                     }
                     _categoryCards[fam] = card;
                     _leftContentHost.Children.Add(card);
@@ -481,12 +486,11 @@ namespace Thock
             {
                 Family fam = _openFamily.Value;
 
-                // Header with Back button + selected family name
-                var navGrid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+                var navGrid = new Grid { Margin = new Thickness(0, 0, 0, 11) };
                 navGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 navGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                var backBtn = MakePillButton("← Back", delegate
+                var backBtn = MakeIconPillButton("Back", "M 5.5,1 L 1.5,5 L 5.5,9", false, delegate
                 {
                     _openFamily = null;
                     RebuildLeftMenu();
@@ -498,7 +502,7 @@ namespace Thock
                 var famLabel = new TextBlock
                 {
                     Text = FamilyInfo.Title(fam),
-                    FontSize = 13,
+                    FontSize = 13.5,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = _palette.TextPrimary,
                     HorizontalAlignment = WpfHorizontalAlignment.Right,
@@ -509,7 +513,6 @@ namespace Thock
                 navGrid.Children.Add(famLabel);
                 _leftContentHost.Children.Add(navGrid);
 
-                // Clean Apple-rounded switch cards inside the selected category
                 var famProfiles = new List<SwitchProfile>();
                 for (int i = 0; i < SwitchProfile.All.Length; i++)
                 {
@@ -537,19 +540,6 @@ namespace Thock
                     _switchCards[prof.Id] = card;
                     _leftContentHost.Children.Add(card);
                 }
-            }
-        }
-
-        private static string FamilySummary(Family fam)
-        {
-            switch (fam)
-            {
-                case Family.Linear: return "3 switches · smooth & deep";
-                case Family.Tactile: return "2 switches · rounded bump";
-                case Family.Clicky: return "3 switches · crisp & snappy";
-                case Family.Quiet: return "2 switches · soft & muted";
-                case Family.Playful: return "3 switches · pops & notes";
-                default: return "";
             }
         }
 
@@ -897,6 +887,61 @@ namespace Thock
                     FontWeight = FontWeights.Medium,
                     Foreground = _palette.TextPrimary
                 }
+            };
+            border.MouseEnter += delegate { border.Background = _palette.ButtonHoverBg; };
+            border.MouseLeave += delegate { border.Background = _palette.ButtonBg; };
+            border.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; };
+            border.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; onClick(); };
+            return border;
+        }
+
+        private Border MakeIconPillButton(string text, string pathData, bool filled, Action onClick)
+        {
+            var row = new StackPanel
+            {
+                Orientation = WpfOrientation.Horizontal,
+                VerticalAlignment = WpfVerticalAlignment.Center
+            };
+            var icon = new Path
+            {
+                Data = Geometry.Parse(pathData),
+                Width = 9,
+                Height = 10,
+                Stretch = Stretch.Uniform,
+                VerticalAlignment = WpfVerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 5, 0)
+            };
+            if (filled)
+            {
+                icon.Fill = _palette.TextPrimary;
+            }
+            else
+            {
+                icon.Stroke = _palette.TextPrimary;
+                icon.StrokeThickness = 1.6;
+                icon.StrokeStartLineCap = PenLineCap.Round;
+                icon.StrokeEndLineCap = PenLineCap.Round;
+                icon.StrokeLineJoin = PenLineJoin.Round;
+            }
+            row.Children.Add(icon);
+            row.Children.Add(new TextBlock
+            {
+                Text = text,
+                FontSize = 11,
+                FontWeight = FontWeights.Medium,
+                Foreground = _palette.TextPrimary,
+                VerticalAlignment = WpfVerticalAlignment.Center
+            });
+
+            var border = new Border
+            {
+                Background = _palette.ButtonBg,
+                BorderBrush = _palette.WindowBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(99),
+                Padding = new Thickness(10, 4.5, 11, 4.5),
+                Cursor = WpfCursors.Hand,
+                Child = row
             };
             border.MouseEnter += delegate { border.Background = _palette.ButtonHoverBg; };
             border.MouseLeave += delegate { border.Background = _palette.ButtonBg; };
@@ -1306,54 +1351,115 @@ namespace Thock
             }
         }
 
-        /// <summary>Apple-rounded top-level category card (Linear, Tactile, Clicky, Quiet, Playful).</summary>
+        private static UIElement MakeFamilyIcon(Family family, ThemePalette p)
+        {
+            var badge = new Border
+            {
+                Width = 26,
+                Height = 26,
+                CornerRadius = new CornerRadius(8),
+                Background = p.SegmentBg,
+                BorderBrush = p.WindowBorder,
+                BorderThickness = new Thickness(1),
+                Margin = new Thickness(0, 0, 10, 0),
+                VerticalAlignment = WpfVerticalAlignment.Center
+            };
+
+            string data;
+            bool fillOnly = false;
+            switch (family)
+            {
+                case Family.Linear:
+                    // Smooth straight travel wave
+                    data = "M 3,11 C 6,11 7,5 13,5";
+                    break;
+                case Family.Tactile:
+                    // Tactile bump arch
+                    data = "M 2,12 C 5,12 6,4 8,4 C 10,4 11,12 14,12";
+                    break;
+                case Family.Clicky:
+                    // Sharp click spark
+                    data = "M 9,2 L 4,8.5 L 8,8.5 L 7,14 L 12.5,7.2 L 8.5,7.2 Z";
+                    fillOnly = true;
+                    break;
+                case Family.Quiet:
+                    // Soft dampened double-wave
+                    data = "M 3,8 Q 5.5,5.5 8,8 T 13,8";
+                    break;
+                default: // Playful
+                    // Crisp sparkle star
+                    data = "M 8,1.5 L 9.6,6.4 L 14.5,8 L 9.6,9.6 L 8,14.5 L 6.4,9.6 L 1.5,8 L 6.4,6.4 Z";
+                    fillOnly = true;
+                    break;
+            }
+
+            var path = new Path
+            {
+                Data = Geometry.Parse(data),
+                Width = 15,
+                Height = 15,
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = WpfHorizontalAlignment.Center,
+                VerticalAlignment = WpfVerticalAlignment.Center
+            };
+            if (fillOnly)
+            {
+                path.Fill = p.TextPrimary;
+            }
+            else
+            {
+                path.Stroke = p.TextPrimary;
+                path.StrokeThickness = 1.7;
+                path.StrokeStartLineCap = PenLineCap.Round;
+                path.StrokeEndLineCap = PenLineCap.Round;
+                path.StrokeLineJoin = PenLineJoin.Round;
+            }
+            badge.Child = path;
+            return badge;
+        }
+
+        /// <summary>Clean high-contrast Apple-rounded category card with vector icon and chevron.</summary>
         private sealed class CategoryCard : Border
         {
             private readonly ThemePalette _p;
-            private readonly TextBlock _titleText;
-            private readonly TextBlock _subText;
             private readonly Border _activePill;
             private readonly TextBlock _activePillText;
+            private readonly Path _chevron;
             private bool _hasActive;
             private bool _hovered;
 
-            public CategoryCard(Family family, string summary, ThemePalette p, Action<Family> onOpen)
+            public CategoryCard(Family family, ThemePalette p, Action<Family> onOpen)
             {
                 _p = p;
-                CornerRadius = new CornerRadius(13);
+                CornerRadius = new CornerRadius(14);
                 BorderThickness = new Thickness(1);
-                Padding = new Thickness(13, 11, 13, 11);
+                Padding = new Thickness(11, 10, 12, 10);
                 Cursor = WpfCursors.Hand;
 
                 var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-                var stack = new StackPanel { Orientation = WpfOrientation.Vertical };
-                _titleText = new TextBlock
+                var icon = MakeFamilyIcon(family, p);
+                Grid.SetColumn(icon, 0);
+                grid.Children.Add(icon);
+
+                var titleText = new TextBlock
                 {
                     Text = FamilyInfo.Title(family),
-                    FontSize = 13,
+                    FontSize = 13.2,
                     FontWeight = FontWeights.SemiBold,
-                    Foreground = p.TextPrimary
+                    Foreground = p.TextPrimary,
+                    VerticalAlignment = WpfVerticalAlignment.Center
                 };
-                stack.Children.Add(_titleText);
-
-                _subText = new TextBlock
-                {
-                    Text = summary,
-                    FontSize = 10,
-                    Foreground = p.TextSecondary,
-                    Margin = new Thickness(0, 1.5, 0, 0)
-                };
-                stack.Children.Add(_subText);
-                Grid.SetColumn(stack, 0);
-                grid.Children.Add(stack);
+                Grid.SetColumn(titleText, 1);
+                grid.Children.Add(titleText);
 
                 _activePillText = new TextBlock
                 {
-                    FontSize = 9.5,
+                    FontSize = 9.8,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = new SolidColorBrush(Colors.Black)
                 };
@@ -1361,26 +1467,27 @@ namespace Thock
                 {
                     Background = p.AccentBrush,
                     CornerRadius = new CornerRadius(99),
-                    Padding = new Thickness(7, 2, 7, 2),
+                    Padding = new Thickness(8, 2.5, 8, 2.5),
                     Margin = new Thickness(6, 0, 8, 0),
                     VerticalAlignment = WpfVerticalAlignment.Center,
                     Visibility = Visibility.Collapsed,
                     Child = _activePillText
                 };
-                Grid.SetColumn(_activePill, 1);
+                Grid.SetColumn(_activePill, 2);
                 grid.Children.Add(_activePill);
 
-                var chevron = new TextBlock
+                _chevron = new Path
                 {
-                    Text = "›",
-                    FontSize = 16,
-                    FontWeight = FontWeights.Medium,
-                    Foreground = p.TextSecondary,
-                    VerticalAlignment = WpfVerticalAlignment.Center,
-                    Margin = new Thickness(0, -2, 0, 0)
+                    Data = Geometry.Parse("M 1,1 L 5,5 L 1,9"),
+                    Stroke = p.TextSecondary,
+                    StrokeThickness = 1.7,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round,
+                    StrokeLineJoin = PenLineJoin.Round,
+                    VerticalAlignment = WpfVerticalAlignment.Center
                 };
-                Grid.SetColumn(chevron, 2);
-                grid.Children.Add(chevron);
+                Grid.SetColumn(_chevron, 3);
+                grid.Children.Add(_chevron);
 
                 Child = grid;
 
@@ -1404,22 +1511,22 @@ namespace Thock
                 {
                     Background = _hovered ? _p.CardHoverBg : _p.KeycapActiveBg;
                     BorderBrush = _p.AccentBrush;
+                    _chevron.Stroke = _p.TextPrimary;
                 }
                 else
                 {
                     Background = _hovered ? _p.CardHoverBg : _p.ButtonBg;
                     BorderBrush = _hovered ? _p.WindowBorder : _p.Divider;
+                    _chevron.Stroke = _p.TextSecondary;
                 }
             }
         }
 
-        /// <summary>Apple-rounded full-width switch card inside an opened category.</summary>
+        /// <summary>Clean Apple-rounded switch card without subtitle clutter.</summary>
         private sealed class SwitchCard : Border
         {
             private readonly ThemePalette _p;
             private readonly Border _capFace;
-            private readonly TextBlock _nameText;
-            private readonly TextBlock _blurbText;
             private readonly Border _selectedPill;
             private bool _selected;
             private bool _hovered;
@@ -1428,52 +1535,43 @@ namespace Thock
             public SwitchCard(SwitchProfile profile, ThemePalette p, Action<string> onClick)
             {
                 _p = p;
-                CornerRadius = new CornerRadius(13);
+                CornerRadius = new CornerRadius(14);
                 Background = p.KeycapLipBg;
                 Padding = new Thickness(1, 1, 1, 3);
                 Cursor = WpfCursors.Hand;
-                ToolTip = profile.Name + " (" + profile.Blurb + ") — click to select & hear";
 
                 _capFace = new Border
                 {
-                    CornerRadius = new CornerRadius(12),
+                    CornerRadius = new CornerRadius(13),
                     BorderThickness = new Thickness(1),
-                    Padding = new Thickness(12, 10, 12, 10)
+                    Padding = new Thickness(12, 11, 12, 11)
                 };
 
                 var row = new Grid();
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-                var stack = new StackPanel
-                {
-                    Orientation = WpfOrientation.Vertical,
-                    HorizontalAlignment = WpfHorizontalAlignment.Left
-                };
-                _nameText = new TextBlock
+                var icon = MakeFamilyIcon(profile.Family, p);
+                Grid.SetColumn(icon, 0);
+                row.Children.Add(icon);
+
+                var nameText = new TextBlock
                 {
                     Text = profile.Name,
-                    FontSize = 12.8,
+                    FontSize = 13.2,
                     FontWeight = FontWeights.SemiBold,
-                    Foreground = p.TextPrimary
+                    Foreground = p.TextPrimary,
+                    VerticalAlignment = WpfVerticalAlignment.Center
                 };
-                stack.Children.Add(_nameText);
-                _blurbText = new TextBlock
-                {
-                    Text = profile.Blurb,
-                    FontSize = 10.2,
-                    Foreground = p.TextSecondary,
-                    Margin = new Thickness(0, 1.5, 0, 0)
-                };
-                stack.Children.Add(_blurbText);
-                Grid.SetColumn(stack, 0);
-                row.Children.Add(stack);
+                Grid.SetColumn(nameText, 1);
+                row.Children.Add(nameText);
 
                 _selectedPill = new Border
                 {
                     Background = p.AccentBrush,
                     CornerRadius = new CornerRadius(99),
-                    Padding = new Thickness(8, 2.5, 8, 2.5),
+                    Padding = new Thickness(9, 2.5, 9, 2.5),
                     VerticalAlignment = WpfVerticalAlignment.Center,
                     Visibility = Visibility.Collapsed,
                     Child = new TextBlock
@@ -1484,7 +1582,7 @@ namespace Thock
                         Foreground = new SolidColorBrush(Colors.Black)
                     }
                 };
-                Grid.SetColumn(_selectedPill, 1);
+                Grid.SetColumn(_selectedPill, 2);
                 row.Children.Add(_selectedPill);
 
                 _capFace.Child = row;
@@ -1511,14 +1609,12 @@ namespace Thock
                     _capFace.Background = _p.KeycapActiveBg;
                     _capFace.BorderBrush = _p.AccentBrush;
                     _selectedPill.Visibility = Visibility.Visible;
-                    _blurbText.Foreground = _p.TextPrimary;
                 }
                 else
                 {
                     _capFace.Background = _hovered ? _p.CardHoverBg : _p.ButtonBg;
                     _capFace.BorderBrush = _hovered ? _p.WindowBorder : _p.Divider;
                     _selectedPill.Visibility = Visibility.Collapsed;
-                    _blurbText.Foreground = _p.TextSecondary;
                 }
             }
         }
