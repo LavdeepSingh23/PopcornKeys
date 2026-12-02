@@ -68,7 +68,7 @@ Pick a sound style (**Linear**, **Tactile**, **Clicky**, **Quiet**, or **Playful
 
 ```text
 ╭─────────────────────────────────────────────────────────────────────────╮
-│  [Pop] PopcornKeys   ( Scissor · Quiet )  ..|||..   (▶ Hear)(Pin)  (● ) │
+│  [Pop] PopcornKeys   ( Whisper · Quiet )  ..|||..   (▶ Hear)(Pin)  (● ) │
 ├──────────────────────────────────┬──────────────────────────────────────┤
 │  ╭────────────────────────────╮  │  ╭────────────────────────────────╮  │
 │  │ SWITCHES                   │  │  │ [][][][][][][][][][][][][    ] │  │
@@ -83,7 +83,7 @@ Pick a sound style (**Linear**, **Tactile**, **Clicky**, **Quiet**, or **Playful
 │  │ │ [⚡] Clicky           › │ │  │  │ Tone                   Neutral │  │
 │  │ ╰────────────────────────╯ │  │  │ Warm ─────────●──────── Bright │  │
 │  │ ╭────────────────────────╮ │  │  ╰────────────────────────────────╯  │
-│  │ │ [≈] Quiet  (Scissor) › │ │  │  ╭────────────────────────────────╮  │
+│  │ │ [≈] Quiet  (Whisper) › │ │  │  ╭────────────────────────────────╮  │
 │  │ ╰────────────────────────╯ │  │  │ Spatial audio             ( ●) │  │
 │  │ ╭────────────────────────╮ │  │  │ Key release sound         ( ●) │  │
 │  │ │ [✦] Playful          › │ │  │  │ Mouse clicks              ( ●) │  │
@@ -116,11 +116,11 @@ Pick a sound style (**Linear**, **Tactile**, **Clicky**, **Quiet**, or **Playful
 
 | Category | Sounds | Vibe |
 | :--- | :--- | :--- |
-| **Linear** | Deep Lubed · Silk · Marble | Smooth and clean — from deep bass to bright clack |
-| **Tactile** | Pebble · Cocoa | Gentle physical bump feel before the key bottoms out |
-| **Clicky** | Bluebird · Spring · Typewriter | Crisp mechanical snap, spring ring, and typewriter bell on <kbd>Enter</kbd> |
-| **Quiet** | Scissor · Felt | Soft, low-volume sounds great for late-night typing |
-| **Playful** | Bubble · Marimba · Retro | Fun bubble pops, musical marimba notes, and 8-bit game blips |
+| **Linear** | Thump · Creamy · Clack | Smooth and clean — from deep bass to bright clack |
+| **Tactile** | Bump · Thunk | Gentle physical bump feel before the key bottoms out |
+| **Clicky** | Click · Spring · Typewriter | Crisp mechanical snap, spring ring, and typewriter bell on <kbd>Enter</kbd> |
+| **Quiet** | Whisper · Muffled | Soft, low-volume sounds great for late-night typing |
+| **Playful** | Pop · Chime · 8-Bit | Fun bubble pops, musical notes, and retro game blips |
 
 ---
 

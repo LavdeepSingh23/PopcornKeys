@@ -123,7 +123,7 @@ namespace Thock
 
         public static readonly SwitchProfile[] All = new SwitchProfile[]
         {
-            new SwitchProfile("thock", "Thock", "deep, lubed", Family.Linear, VoiceKind.Mech, new MechParams
+            new SwitchProfile("thock", "Thump", "deep, lubed", Family.Linear, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -137,7 +137,7 @@ namespace Thock
                 Rattle = 0.15, ReleaseGain = 0.32, ReleasePitch = 1.32, TopOutFreq = 2400, TopOutDecay = 1.0,
                 Dampened = true, Lowpass = 5000
             }),
-            new SwitchProfile("silk", "Silk", "creamy", Family.Linear, VoiceKind.Mech, new MechParams
+            new SwitchProfile("silk", "Creamy", "creamy", Family.Linear, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -150,7 +150,7 @@ namespace Thock
                 Thud = new Mode(140, 18, 0.4),
                 TopOutFreq = 3000, TopOutDecay = 0.9, Lowpass = 7000
             }),
-            new SwitchProfile("marble", "Marble", "bright clack", Family.Linear, VoiceKind.Mech, new MechParams
+            new SwitchProfile("marble", "Clack", "bright clack", Family.Linear, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -163,7 +163,7 @@ namespace Thock
                 Thud = new Mode(180, 10, 0.2),
                 ReleaseGain = 0.55, TopOutFreq = 5100, TopOutDecay = 0.7, Lowpass = 12000
             }),
-            new SwitchProfile("pebble", "Pebble", "muted bump", Family.Tactile, VoiceKind.Mech, new MechParams
+            new SwitchProfile("pebble", "Bump", "muted bump", Family.Tactile, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -175,7 +175,7 @@ namespace Thock
                 Thud = new Mode(130, 16, 0.45),
                 Bump = 0.38, PreDelay = 9, TopOutFreq = 2450, TopOutDecay = 0.95, Dampened = true, Lowpass = 6000
             }),
-            new SwitchProfile("cocoa", "Cocoa", "rounded bump", Family.Tactile, VoiceKind.Mech, new MechParams
+            new SwitchProfile("cocoa", "Thunk", "rounded bump", Family.Tactile, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -187,7 +187,7 @@ namespace Thock
                 Thud = new Mode(160, 12, 0.35),
                 Bump = 0.55, PreDelay = 11, ReleaseGain = 0.45, TopOutFreq = 3300, TopOutDecay = 0.85, Lowpass = 8000
             }),
-            new SwitchProfile("bluebird", "Bluebird", "crisp click", Family.Clicky, VoiceKind.Mech, new MechParams
+            new SwitchProfile("bluebird", "Click", "crisp click", Family.Clicky, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -227,7 +227,7 @@ namespace Thock
                 ClickKind = ClickMechanism.Jacket, Click = 0.85, ClickFreq = 3000, PreDelay = 12,
                 Rattle = 0.6, ReleaseGain = 0.3, TopOutFreq = 3200, TopOutDecay = 1.1, Lowpass = 9000, Bell = true
             }),
-            new SwitchProfile("laptop", "Scissor", "laptop-quiet", Family.Quiet, VoiceKind.Mech, new MechParams
+            new SwitchProfile("laptop", "Whisper", "laptop-quiet", Family.Quiet, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -237,7 +237,7 @@ namespace Thock
                 TransientFreq = 3800, TransientQ = 1.0, TransientDecay = 0.6, TransientAmp = 1.0,
                 Rattle = 0.1, ReleaseGain = 0.3, TopOutFreq = 4200, TopOutDecay = 0.5, Dampened = true, Lowpass = 9000
             }),
-            new SwitchProfile("felt", "Felt", "soft & dampened", Family.Quiet, VoiceKind.Mech, new MechParams
+            new SwitchProfile("felt", "Muffled", "soft & dampened", Family.Quiet, VoiceKind.Mech, new MechParams
             {
                 Modes = new Mode[]
                 {
@@ -249,9 +249,9 @@ namespace Thock
                 Rattle = 0.05, ReleaseGain = 0.2, ReleasePitch = 1.4, TopOutFreq = 1550, TopOutDecay = 1.1,
                 Dampened = true, Lowpass = 2800
             }),
-            new SwitchProfile("bubble", "Bubble", "pop pop", Family.Playful, VoiceKind.Bubble, null),
-            new SwitchProfile("marimba", "Marimba", "keys play notes", Family.Playful, VoiceKind.Marimba, null),
-            new SwitchProfile("retro", "Retro", "8-bit blips", Family.Playful, VoiceKind.Retro, null),
+            new SwitchProfile("bubble", "Pop", "pop pop", Family.Playful, VoiceKind.Bubble, null),
+            new SwitchProfile("marimba", "Chime", "keys play notes", Family.Playful, VoiceKind.Marimba, null),
+            new SwitchProfile("retro", "8-Bit", "8-bit blips", Family.Playful, VoiceKind.Retro, null),
         };
     }
 
